@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #06b6d4;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --bg-tertiary: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-color: #4b5563;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --bg-tertiary: #e5e7eb;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--bg-primary);
+            box-shadow: var(--shadow);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+            transform: rotate(180deg);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card-title {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover .stat-card-icon {
+            transform: rotate(5deg);
+        }
+
+        .stat-card-icon.total {
+            background-color: #dbeafe;
+            color: var(--primary-color);
+        }
+
+        .stat-card-icon.active {
+            background-color: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .stat-card-icon.new {
+            background-color: #fef3c7;
+            color: var(--warning-color);
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        /* Form Section */
+        .form-section {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Profile Photo Upload */
+        .profile-photo-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-photo-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .profile-photo-preview {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .profile-photo-preview:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .profile-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-photo-preview .placeholder {
+            font-size: 2.5rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-photo-preview .remove-photo {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 30px;
+            height: 30px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-photo-preview:hover .remove-photo {
+            opacity: 1;
+        }
+
+        .profile-photo-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .photo-upload-btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .photo-upload-btn input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            color: var(--white);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #0891b2;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+        }
+
+        /* Students Table */
+        .table-section {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-secondary);
+            z-index: 1;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th:first-child {
+            border-top-left-radius: 0.5rem;
+        }
+
+        th:last-child {
+            border-top-right-radius: 0.5rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .student-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .student-name {
+            font-weight: 500;
+        }
+
+        .email {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-active i {
+            color: #10b981;
+        }
+
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-inactive i {
+            color: #ef4444;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: scale(0.9);
+            animation: scaleIn 0.3s ease forwards;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes scaleIn {
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            transform: rotate(90deg);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--dark);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            min-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background-color: var(--success-color);
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .toast.warning {
+            background-color: var(--warning-color);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .table-header {
+                flex-direction: column;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            .profile-photo-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Form Validation Icons */
+        .form-group.valid {
+            position: relative;
+        }
+
+        .form-group.valid::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.75rem;
+            top: 2.5rem;
+            color: var(--success-color);
+            font-size: 1rem;
+        }
+
+        .form-group.invalid {
+            position: relative;
+        }
+
+        .form-group.invalid::after {
+            content: '\f00d';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.75rem;
+            top: 2.5rem;
+            color: var(--danger-color);
+            font-size: 1rem;
+        }
+
+        /* Photo Upload Animation */
+        @keyframes photoUpload {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .photo-uploading {
+            animation: photoUpload 0.6s ease;
+        }
+
+        /* Export Button */
+        .export-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .export-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Student Management System</span>
+                </div>
+                <div class="header-actions">
+                    <button class="export-btn" onclick="exportData()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button class="btn btn-primary" onclick="showAddModal()">
+                        <i class="fas fa-user-plus"></i>
+                        Add Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">
+                            <i class="fas fa-users"></i>
+                            Total Students
+                        </span>
+                        <div class="stat-card-icon total">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="totalStudents">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">
+                            <i class="fas fa-user-check"></i>
+                            Active Students
+                        </span>
+                        <div class="stat-card-icon active">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="activeStudents">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">
+                            <i class="fas fa-user-plus"></i>
+                            New This Month
+                        </span>
+                        <div class="stat-card-icon new">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="newStudents">0</div>
+                </div>
+            </div>
+
+            <!-- Add Student Form -->
+            <section class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-user-plus"></i>
+                    Add New Student
+                </h2>
+                <form id="addStudentForm" onsubmit="addStudent(event)">
+                    <div class="profile-photo-section">
+                        <label>
+                            <i class="fas fa-camera"></i>
+                            Profile Photo
+                        </label>
+                        <div class="profile-photo-container">
+                            <div class="profile-photo-preview" id="addPhotoPreview">
+                                <i class="fas fa-user placeholder"></i>
+                                <div class="remove-photo" onclick="removePhoto('add')">
+                                    <i class="fas fa-times"></i>
+                                </div>
+                            </div>
+                            <div class="profile-photo-controls">
+                                <label class="photo-upload-btn btn btn-secondary">
+                                    <i class="fas fa-upload"></i>
+                                    Upload Photo
+                                    <input type="file" id="addPhotoInput" accept="image/*" onchange="previewPhoto('add', this)">
+                                </label>
+                                <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                                    <i class="fas fa-info-circle"></i>
+                                    JPG, PNG or GIF. Max 5MB.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">
+                                <i class="fas fa-user"></i>
+                                Full Name
+                            </label>
+                            <input type="text" id="name" name="name" required oninput="validateField(this)">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" id="email" name="email" required oninput="validateField(this)">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">
+                                <i class="fas fa-phone"></i>
+                                Phone
+                            </label>
+                            <input type="tel" id="phone" name="phone" required oninput="validateField(this)">
+                        </div>
+                        <div class="form-group">
+                            <label for="age">
+                                <i class="fas fa-birthday-cake"></i>
+                                Age
+                            </label>
+                            <input type="number" id="age" name="age" min="16" max="100" required oninput="validateField(this)">
+                        </div>
+                        <div class="form-group">
+                            <label for="course">
+                                <i class="fas fa-book"></i>
+                                Course
+                            </label>
+                            <select id="course" name="course" required onchange="validateField(this)">
+                                <option value="">Select Course</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Electrical Engineering">Electrical Engineering</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Business Administration">Business Administration</option>
+                                <option value="Medicine">Medicine</option>
+                                <option value="Law">Law</option>
+                                <option value="Arts">Arts</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="year">
+                                <i class="fas fa-layer-group"></i>
+                                Year
+                            </label>
+                            <select id="year" name="year" required onchange="validateField(this)">
+                                <option value="">Select Year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Add Student
+                    </button>
+                </form>
+            </section>
+
+            <!-- Students Table -->
+            <section class="table-section">
+                <div class="table-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-table"></i>
+                        Students List
+                    </h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search students..." onkeyup="searchStudents()">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <i class="fas fa-user"></i>
+                                    Student
+                                </th>
+                                <th>
+                                    <i class="fas fa-address-card"></i>
+                                    Contact
+                                </th>
+                                <th>
+                                    <i class="fas fa-book"></i>
+                                    Course
+                                </th>
+                                <th>
+                                    <i class="fas fa-layer-group"></i>
+                                    Year
+                                </th>
+                                <th>
+                                    <i class="fas fa-info-circle"></i>
+                                    Status
+                                </th>
+                                <th>
+                                    <i class="fas fa-cogs"></i>
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Students will be dynamically added here -->
+                        </tbody>
+                    </table>
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-user-slash"></i>
+                        <h3>No students found</h3>
+                        <p>Add your first student using the form above</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Edit Student Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Student
+                </h3>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="editStudentForm" onsubmit="updateStudent(event)">
+                <div class="profile-photo-section">
+                    <label>
+                        <i class="fas fa-camera"></i>
+                        Profile Photo
+                    </label>
+                    <div class="profile-photo-container">
+                        <div class="profile-photo-preview" id="editPhotoPreview">
+                            <i class="fas fa-user placeholder"></i>
+                            <div class="remove-photo" onclick="removePhoto('edit')">
+                                <i class="fas fa-times"></i>
+                            </div>
+                        </div>
+                        <div class="profile-photo-controls">
+                            <label class="photo-upload-btn btn btn-secondary">
+                                <i class="fas fa-upload"></i>
+                                Upload Photo
+                                <input type="file" id="editPhotoInput" accept="image/*" onchange="previewPhoto('edit', this)">
+                            </label>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                                <i class="fas fa-info-circle"></i>
+                                JPG, PNG or GIF. Max 5MB.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="editId">
+                <input type="hidden" id="editPhotoData">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editName">
+                            <i class="fas fa-user"></i>
+                            Full Name
+                        </label>
+                        <input type="text" id="editName" required oninput="validateField(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </label>
+                        <input type="email" id="editEmail" required oninput="validateField(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="editPhone">
+                            <i class="fas fa-phone"></i>
+                            Phone
+                        </label>
+                        <input type="tel" id="editPhone" required oninput="validateField(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="editAge">
+                            <i class="fas fa-birthday-cake"></i>
+                            Age
+                        </label>
+                        <input type="number" id="editAge" min="16" max="100" required oninput="validateField(this)">
+                    </div>
+                    <div class="form-group">
+                        <label for="editCourse">
+                            <i class="fas fa-book"></i>
+                            Course
+                        </label>
+                        <select id="editCourse" required onchange="validateField(this)">
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Electrical Engineering">Electrical Engineering</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="Business Administration">Business Administration</option>
+                            <option value="Medicine">Medicine</option>
+                            <option value="Law">Law</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editYear">
+                            <i class="fas fa-layer-group"></i>
+                            Year
+                        </label>
+                        <select id="editYear" required onchange="validateField(this)">
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Update Student
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // Initialize data
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let editingStudentId = null;
+
+        // Theme management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            showToast(`Switched to ${newTheme} theme`, 'success');
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            themeIcon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Validate form field
+        function validateField(field) {
+            const formGroup = field.parentElement;
+            if (field.value.trim() !== '') {
+                formGroup.classList.remove('invalid');
+                if (field.type === 'email' && !isValidEmail(field.value)) {
+                    formGroup.classList.add('invalid');
+                    formGroup.classList.remove('valid');
+                } else if (field.type === 'tel' && !isValidPhone(field.value)) {
+                    formGroup.classList.add('invalid');
+                    formGroup.classList.remove('valid');
+                } else {
+                    formGroup.classList.add('valid');
+                    formGroup.classList.remove('invalid');
+                }
+            } else {
+                formGroup.classList.remove('valid', 'invalid');
+            }
+        }
+
+        // Email validation
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        // Phone validation
+        function isValidPhone(phone) {
+            return /^[\d\s\-\+\(\)]+$/.test(phone);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const icon = toast.querySelector('i');
+            
+            toast.className = `toast ${type}`;
+            toastMessage.textContent = message;
+            
+            // Update icon based on type
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            } else if (type === 'warning') {
+                icon.className = 'fas fa-exclamation-triangle';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(students, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `students_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('Data exported successfully!', 'success');
+        }
+
+        // Preview photo
+        function previewPhoto(type, input) {
+            const preview = document.getElementById(`${type}PhotoPreview`);
+            const file = input.files[0];
+            
+            if (file) {
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Photo size must be less than 5MB', 'error');
+                    input.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Profile Photo">
+                        <div class="remove-photo" onclick="removePhoto('${type}')">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    `;
+                    preview.classList.add('photo-uploading');
+                    setTimeout(() => preview.classList.remove('photo-uploading'), 600);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove photo
+        function removePhoto(type) {
+            const preview = document.getElementById(`${type}PhotoPreview`);
+            const input = document.getElementById(`${type}PhotoInput`);
+            
+            preview.innerHTML = `
+                <i class="fas fa-user placeholder"></i>
+                <div class="remove-photo" onclick="removePhoto('${type}')">
+                    <i class="fas fa-times"></i>
+                </div>
+            `;
+            input.value = '';
+            
+            // Store photo data in hidden field for form submission
+            if (type === 'edit') {
+                document.getElementById('editPhotoData').value = '';
+            }
+        }
+
+        // Add student
+        function addStudent(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const photoInput = document.getElementById('addPhotoInput');
+            const photoPreview = document.getElementById('addPhotoPreview');
+            
+            let photoData = null;
+            if (photoPreview.querySelector('img')) {
+                photoData = photoPreview.querySelector('img').src;
+            }
+            
+            const student = {
+                id: generateId(),
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                age: formData.get('age'),
+                course: formData.get('course'),
+                year: formData.get('year'),
+                status: 'active',
+                photo: photoData,
+                createdAt: new Date().toISOString()
+            };
+            
+            students.push(student);
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            event.target.reset();
+            // Reset photo preview
+            removePhoto('add');
+            // Remove validation classes
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('valid', 'invalid');
+            });
+            
+            renderStudents();
+            updateStats();
+            showToast('Student added successfully!');
+        }
+
+        // Render students table
+        function renderStudents(studentsToRender = students) {
+            const tbody = document.getElementById('studentsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (studentsToRender.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = studentsToRender.map(student => `
+                <tr>
+                    <td>
+                        <div class="student-info">
+                            <div style="position: relative;">
+                                ${student.photo ? 
+                                    `<img src="${student.photo}" alt="${student.name}" class="student-avatar">` :
+                                    `<div class="student-avatar" style="background-color: var(--bg-secondary); display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user"></i>
+                                    </div>`
+                                }
+                            </div>
+                            <div>
+                                <div class="student-name">${student.name}</div>
+                                <div class="email">${student.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div><i class="fas fa-phone"></i> ${student.phone}</div>
+                        <div class="email"><i class="fas fa-birthday-cake"></i> ${student.age} years old</div>
+                    </td>
+                    <td>
+                        <i class="fas fa-book"></i> ${student.course}
+                    </td>
+                    <td>
+                        <i class="fas fa-layer-group"></i> ${student.year}${student.year > 1 ? 'th' : 'st'} Year
+                    </td>
+                    <td>
+                        <span class="status-badge status-${student.status}">
+                            <i class="fas fa-${student.status === 'active' ? 'check-circle' : 'times-circle'}"></i>
+                            ${student.status === 'active' ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-icon btn-primary" onclick="toggleStatus('${student.id}')" title="${student.status === 'active' ? 'Deactivate' : 'Activate'}">
+                                <i class="fas fa-${student.status === 'active' ? 'ban' : 'check'}"></i>
+                            </button>
+                            <button class="btn btn-icon btn-secondary" onclick="editStudent('${student.id}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-icon btn-danger" onclick="deleteStudent('${student.id}')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Search students
+        function searchStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredStudents = students.filter(student => 
+                student.name.toLowerCase().includes(searchTerm) ||
+                student.email.toLowerCase().includes(searchTerm) ||
+                student.course.toLowerCase().includes(searchTerm) ||
+                student.phone.includes(searchTerm)
+            );
+            renderStudents(filteredStudents);
+        }
+
+        // Toggle student status
+        function toggleStatus(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                student.status = student.status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('students', JSON.stringify(students));
+                renderStudents();
+                updateStats();
+                showToast(`Student ${student.status}d successfully!`);
+            }
+        }
+
+        // Edit student
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                editingStudentId = id;
+                document.getElementById('editId').value = id;
+                document.getElementById('editName').value = student.name;
+                document.getElementById('editEmail').value = student.email;
+                document.getElementById('editPhone').value = student.phone;
+                document.getElementById('editAge').value = student.age;
+                document.getElementById('editCourse').value = student.course;
+                document.getElementById('editYear').value = student.year;
+                
+                // Load photo if exists
+                if (student.photo) {
+                    const preview = document.getElementById('editPhotoPreview');
+                    preview.innerHTML = `
+                        <img src="${student.photo}" alt="Profile Photo">
+                        <div class="remove-photo" onclick="removePhoto('edit')">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('editModal').classList.add('active');
+            }
+        }
+
+        // Update student
+        function updateStudent(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('editId').value;
+            const photoPreview = document.getElementById('editPhotoPreview');
+            const photoData = photoPreview.querySelector('img') ? photoPreview.querySelector('img').src : null;
+            
+            const studentIndex = students.findIndex(s => s.id === id);
+            
+            if (studentIndex !== -1) {
+                students[studentIndex] = {
+                    ...students[studentIndex],
+                    name: document.getElementById('editName').value,
+                    email: document.getElementById('editEmail').value,
+                    phone: document.getElementById('editPhone').value,
+                    age: document.getElementById('editAge').value,
+                    course: document.getElementById('editCourse').value,
+                    year: document.getElementById('editYear').value,
+                    photo: photoData
+                };
+                
+                localStorage.setItem('students', JSON.stringify(students));
+                renderStudents();
+                closeEditModal();
+                showToast('Student updated successfully!');
+            }
+        }
+
+        // Delete student
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(s => s.id !== id);
+                localStorage.setItem('students', JSON.stringify(students));
+                renderStudents();
+                updateStats();
+                showToast('Student deleted successfully!', 'warning');
+            }
+        }
+
+        // Show add modal
+        function showAddModal() {
+            document.getElementById('addStudentForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingStudentId = null;
+            // Reset photo preview
+            removePhoto('edit');
+            // Remove validation classes
+            document.querySelectorAll('#editStudentForm .form-group').forEach(group => {
+                group.classList.remove('valid', 'invalid');
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('activeStudents').textContent = students.filter(s => s.status === 'active').length;
+            
+            // Count students added this month
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const newStudents = students.filter(s => {
+                const date = new Date(s.createdAt);
+                return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+            });
+            document.getElementById('newStudents').textContent = newStudents.length;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderStudents();
+            updateStats();
+        });
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            
+            // Escape to close modal
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+            
+            // Ctrl/Cmd + E to export
+            if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                e.preventDefault();
+                exportData();
+            }
+        });
+    </script>
+</body>
+</html>
